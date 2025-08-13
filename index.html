@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Expense Tracker Mahasiswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Tambahkan Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      /* === PALET WARNA BARU (INDIGO MODERN) === */
+      :root {
+        --primary-color: #4f46e5; /* Indigo-600 */
+        --primary-hover: #4338ca; /* Indigo-700 */
+        --primary-light: #e0e7ff; /* Indigo-100 */
+        --text-primary: #3730a3; /* Indigo-800 */
+        --background-color: #f8fafc; /* Slate-50 */
+        --text-main: #334155; /* Slate-700 */
+        --text-light: #64748b; /* Slate-500 */
+        --border-color: #e2e8f0; /* Slate-200 */
+        --card-bg: #ffffff;
+      }
+
+      /* === FONT & BODY STYLING === */
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-main);
+      }
+
+      /* === HEADER STYLING === */
+      .header-gradient {
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border-color);
+      }
+      .header-title {
+        color: var(--text-main);
+        font-family: "Poppins", sans-serif;
+      }
+
+      /* === BUTTON STYLING === */
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        letter-spacing: 0.5px;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+        box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.25);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px 0 rgba(79, 70, 229, 0.3);
+      }
+      .btn-secondary {
+        background-color: #f1f5f9; /* Slate-100 */
+        color: var(--text-light);
+        border: 1px solid var(--border-color);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--border-color);
+        color: var(--text-main);
+      }
+
+      /* === INPUT FIELD STYLING === */
+      .input-group {
+        position: relative;
+      }
+      .input-icon {
+        position: absolute;
+        left: 0.875rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8; /* Slate-400 */
+        transition: color 0.2s;
+      }
+      .input-field {
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        padding: 0.875rem 1rem;
+        padding-left: 2.5rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        width: 100%;
+        background-color: var(--card-bg);
+        color: var(--text-main);
+      }
+      .input-field::placeholder {
+        color: #94a3b8; /* Slate-400 */
+      }
+      .input-field:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        outline: none;
+      }
+      .input-field:focus + .input-icon {
+        color: var(--primary-color);
+      }
+
+      /* === CARD STYLING === */
+      .card {
+        background-color: var(--card-bg);
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.07);
+      }
+
+      /* === STAT CARD STYLING === */
+      .stat-card {
+        background-color: var(--card-bg);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+      }
+      .stat-icon {
+        font-size: 1.75rem;
+        width: 3.5rem;
+        height: 3.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        margin-right: 1rem;
+      }
+      .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-main);
+        line-height: 1.2;
+      }
+      .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-light);
+      }
+
+      /* === TABLE STYLING === */
+      .table th,
+      .table td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #f1f5f9; /* Slate-100 */
+        vertical-align: middle;
+      }
+      .table th {
+        background-color: #f8fafc; /* Slate-50 */
+        font-weight: 600;
+        color: #94a3b8; /* Slate-400 */
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+      }
+      .table tbody tr:nth-child(even) {
+        background-color: #f8fafc; /* Slate-50 */
+      }
+      .table tbody tr:hover {
+        background-color: var(--primary-light);
+      }
+
+      /* === NOTIFICATION & LOADING STYLING === */
+      .message-box {
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0.875rem 1.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        font-size: 0.925rem;
+        display: flex;
+        align-items: center;
+      }
+      .message-box.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+      .message-box.success {
+        background-color: #28a745;
+        color: white;
+      }
+      .message-box.error {
+        background-color: #dc3545;
+        color: white;
+      }
+      .message-box.warning {
+        background-color: #ffc107;
+        color: #212529;
+      }
+      .loading-spinner {
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        border-left-color: var(--primary-color);
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        animation: spin 0.8s linear infinite;
+        margin: 20px auto;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* === AUTH PAGE STYLING === */
+      .auth-container {
+        min-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+      }
+      .auth-toggle-link {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--primary-color);
+        transition: color 0.2s;
+      }
+      .auth-toggle-link:hover {
+        color: var(--primary-hover);
+      }
+
+      /* === DASHBOARD & COMPONENTS STYLING === */
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+      }
+      .section-title i {
+        margin-right: 0.875rem;
+        color: var(--primary-color);
+      }
+      .category-badge {
+        background-color: #f1f5f9; /* Slate-100 */
+        color: var(--text-light);
+        font-weight: 500;
+      }
+      #userEmailDisplay {
+        background-color: #f1f5f9; /* Slate-100 */
+        color: var(--text-light);
+        font-weight: 500;
+      }
+      .progress-bar {
+        background-color: var(--primary-color);
+        height: 100%;
+        transition: width 0.5s ease-in-out;
+        border-radius: 9999px;
+      }
+      .progress-bar.warning {
+        background-color: #f59e0b;
+      }
+      .progress-bar.danger {
+        background-color: #ef4444;
+      }
+
+      /* === MODAL STYLING === */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1001;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0s 0.3s;
+      }
+      .modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.3s ease;
+      }
+      .modal-box {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+      }
+      .modal-overlay.show .modal-box {
+        transform: scale(1);
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header-gradient text-white py-3 px-4 shadow-sm sticky top-0 z-50">
+      <div class="container mx-auto flex justify-between items-center">
+        <div class="flex items-center space-x-4">
+          <button id="sidebar-toggle" class="text-slate-600 hover:text-indigo-600 lg:hidden">
+            <i class="fas fa-bars text-xl"></i>
+          </button>
+          <h1 id="logo-link" class="header-title text-xl md:text-2xl font-bold tracking-tight cursor-pointer">
+            <i class="fas fa-coins text-indigo-600"></i>
+            Smart<span class="font-light">Expense</span>
+          </h1>
+        </div>
+        <div id="headerAuthButtons" class="flex items-center space-x-3">
+          <button id="loginHeaderButton" class="btn btn-secondary !py-2 !px-4 hidden">Login</button>
+          <button id="registerHeaderButton" class="btn btn-primary !py-2 !px-4 hidden">Daftar</button>
+          <span id="userEmailDisplay" class="text-xs sm:text-sm mr-2 hidden px-3 py-1.5 rounded-full"></span>
+          <button id="logoutButton" class="btn btn-secondary !py-2 !px-3 hidden"><i class="fas fa-sign-out-alt mr-0 sm:mr-1.5"></i><span class="hidden sm:inline">Logout</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container mx-auto">
+      <!-- ===== HERO SECTION / LANDING PAGE ===== -->
+      <div id="heroView" class="text-center py-12 md:py-20 hidden px-4">
+        <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-800">Lacak Pengeluaran, <span class="text-indigo-600">Capai Tujuan.</span></h2>
+        <p class="mt-4 max-w-2xl mx-auto text-lg text-slate-600">Aplikasi pencatat keuangan cerdas yang dirancang untuk membantu mahasiswa mengelola anggaran dengan lebih mudah dan efektif.</p>
+        <button id="getStartedButton" class="btn btn-primary !text-lg !py-3 !px-8 mt-8">Mulai Sekarang <i class="fas fa-arrow-right ml-2"></i></button>
+        <div class="mt-16 max-w-5xl mx-auto">
+          <div class="grid md:grid-cols-3 gap-8 text-center">
+            <div class="p-4">
+              <div class="flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600 mx-auto">
+                <i class="fas fa-edit text-xl"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-slate-800">Pencatatan Cepat</h3>
+              <p class="mt-1 text-slate-600">Catat setiap transaksi dalam hitungan detik dengan antarmuka yang intuitif.</p>
+            </div>
+            <div class="p-4">
+              <div class="flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600 mx-auto">
+                <i class="fas fa-chart-pie text-xl"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-slate-800">Anggaran Fleksibel</h3>
+              <p class="mt-1 text-slate-600">Buat alokasi anggaran bulanan untuk setiap kategori dan pantau progresnya.</p>
+            </div>
+            <div class="p-4">
+              <div class="flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600 mx-auto">
+                <i class="fas fa-lightbulb text-xl"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-slate-800">Analisis Cerdas</h3>
+              <p class="mt-1 text-slate-600">Dapatkan wawasan tentang kebiasaan belanja Anda untuk keputusan yang lebih baik.</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-12 md:mt-16 max-w-4xl mx-auto">
+          <img src="https://placehold.co/1200x680/e0e7ff/4338ca?text=Visualisasi+Aplikasi" alt="[Pratinjau dasbor aplikasi]" class="rounded-xl shadow-2xl ring-1 ring-black/5" />
+        </div>
+      </div>
+
+      <!-- ===== AUTHENTICATION PAGE ===== -->
+      <div id="authView" class="auth-container hidden">
+        <div class="card p-8 md:p-10 max-w-md w-full !transform-none !shadow-xl">
+          <div id="loginContainer">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 text-center">Selamat Datang!</h2>
+            <p class="text-gray-500 mb-8 text-center">Masuk untuk melanjutkan.</p>
+            <form id="loginForm" class="space-y-5">
+              <div class="input-group">
+                <input type="email" id="loginEmail" class="input-field" placeholder="nama@email.com" required />
+                <i class="fas fa-envelope input-icon"></i>
+              </div>
+              <div class="input-group">
+                <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" required />
+                <i class="fas fa-lock input-icon"></i>
+              </div>
+              <button type="submit" class="btn btn-primary w-full !py-3 text-base"><i class="fas fa-sign-in-alt mr-2"></i>Masuk</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-6">Belum punya akun? <span id="showRegister" class="auth-toggle-link">Daftar di sini</span></p>
+          </div>
+          <div id="registerContainer" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 text-center">Buat Akun Baru</h2>
+            <p class="text-gray-500 mb-8 text-center">Isi data untuk mendaftar.</p>
+            <form id="registerForm" class="space-y-4">
+              <div class="input-group">
+                <input type="email" id="registerEmail" class="input-field" placeholder="nama@email.com" required />
+                <i class="fas fa-envelope input-icon"></i>
+              </div>
+              <div class="input-group">
+                <input type="password" id="registerPassword" class="input-field" placeholder="Minimal 6 karakter" required />
+                <i class="fas fa-lock input-icon"></i>
+              </div>
+              <div class="input-group">
+                <input type="password" id="confirmPassword" class="input-field" placeholder="Ulangi password" required />
+                <i class="fas fa-check-circle input-icon"></i>
+              </div>
+              <button type="submit" class="btn btn-primary w-full !py-3 text-base !mt-6"><i class="fas fa-user-plus mr-2"></i>Daftar Akun</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-6">Sudah punya akun? <span id="showLogin" class="auth-toggle-link">Masuk di sini</span></p>
+          </div>
+          <div id="authLoading" class="loading-spinner my-6 hidden"></div>
+          <p id="authError" class="text-red-600 mt-4 text-sm font-medium text-center"></p>
+        </div>
+      </div>
+
+      <!-- ===== MAIN APP VIEW (LAYOUT BARU) ===== -->
+      <div id="appView" class="hidden flex">
+        <!-- SIDEBAR (KIRI) -->
+        <aside id="sidebar" class="w-80 bg-white p-6 space-y-6 lg:space-y-8 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out fixed lg:relative h-full lg:h-auto z-40">
+          <div class="card">
+            <div class="p-6">
+              <h2 class="section-title"><i class="fas fa-file-invoice-dollar"></i>Tambah Pengeluaran</h2>
+              <form id="expenseForm" class="space-y-4">
+                <div class="input-group">
+                  <input type="text" id="description" name="description" class="input-field" placeholder="Makan siang, dll." required />
+                  <i class="fas fa-tag input-icon"></i>
+                </div>
+                <div class="input-group">
+                  <input type="text" id="amount" name="amount" class="input-field" placeholder="25000" required inputmode="numeric" />
+                  <i class="fas fa-dollar-sign input-icon"></i>
+                </div>
+                <div class="input-group">
+                  <select id="category" name="category" class="input-field !pr-10" required></select>
+                  <i class="fas fa-grip-vertical input-icon"></i>
+                </div>
+                <div class="input-group">
+                  <input type="date" id="date" name="date" class="input-field" required />
+                  <i class="fas fa-calendar-alt input-icon"></i>
+                </div>
+                <p id="categorySuggestion" class="text-xs text-indigo-600 mt-1.5 font-medium h-4"></p>
+                <button type="submit" class="btn btn-primary w-full !py-3 text-base !mt-5"><i class="fas fa-save mr-2"></i>Simpan</button>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="p-6">
+              <h2 class="section-title"><i class="fas fa-tasks"></i>Ringkasan Anggaran</h2>
+              <div class="space-y-3 mb-5">
+                <div class="input-group">
+                  <input type="text" id="totalMonthlyBudget" class="input-field" placeholder="5000000" inputmode="numeric" />
+                  <i class="fas fa-wallet input-icon"></i>
+                </div>
+                <button id="suggestAllocationButton" class="btn btn-secondary w-full !py-2.5 text-sm"><i class="fas fa-wand-magic-sparkles mr-2"></i>Saran Alokasi Cerdas</button>
+              </div>
+              <hr class="my-5 border-gray-100" />
+              <div id="budgetsContainer" class="space-y-4"></div>
+              <button id="saveBudgetsButton" class="btn btn-primary w-full !py-2.5 text-base mt-6"><i class="fas fa-check-circle mr-2"></i>Simpan Anggaran</button>
+              <div id="budgetsLoading" class="loading-spinner my-5 hidden"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="p-6">
+              <h2 class="section-title"><i class="fas fa-bullseye"></i>Prioritas Keuangan</h2>
+              <p class="text-sm text-slate-500 mb-3">Tuliskan tujuan keuanganmu (misal: dana darurat, nabung laptop, investasi) agar AI bisa memberi saran yang lebih baik.</p>
+              <textarea id="financialPriorities" class="input-field !p-3 !h-24" placeholder="Contoh: Menabung untuk laptop baru..."></textarea>
+              <button id="savePrioritiesButton" class="btn btn-primary w-full !py-2.5 text-base mt-4"><i class="fas fa-save mr-2"></i>Simpan Prioritas</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- KONTEN UTAMA (KANAN) -->
+        <div id="main-content" class="flex-1 p-4 md:p-6 lg:p-8 space-y-6 lg:space-y-8">
+          <!-- KARTU STATISTIK -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="stat-card">
+              <div class="stat-icon bg-red-100 text-red-600"><i class="fas fa-arrow-up"></i></div>
+              <div>
+                <p id="statTotalExpenses" class="stat-value">Rp 0</p>
+                <p class="stat-label">Total Pengeluaran (Bulan Ini)</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-blue-100 text-blue-600"><i class="fas fa-wallet"></i></div>
+              <div>
+                <p id="statTotalBudget" class="stat-value">Rp 0</p>
+                <p class="stat-label">Total Anggaran</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-green-100 text-green-600"><i class="fas fa-piggy-bank"></i></div>
+              <div>
+                <p id="statRemainingBudget" class="stat-value">Rp 0</p>
+                <p class="stat-label">Sisa Anggaran</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visualisasi Pengeluaran -->
+          <div class="card">
+            <div class="p-6">
+              <h2 class="section-title"><i class="fas fa-chart-pie"></i>Distribusi Pengeluaran</h2>
+              <div class="h-80 md:h-96">
+                <canvas id="expenseChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- KARTU ANALISIS AI -->
+          <div class="card">
+            <div class="p-6">
+              <h2 class="section-title"><i class="fas fa-robot"></i>Asisten Keuangan AI</h2>
+              <div id="aiAnalysisResult" class="text-sm text-slate-600 space-y-2 prose prose-sm max-w-none">
+                <p class="text-center text-slate-400 italic">Klik tombol di bawah untuk mendapatkan analisis keuangan dari AI.</p>
+              </div>
+              <div id="aiAnalysisLoading" class="loading-spinner my-6 hidden"></div>
+              <div class="flex space-x-2 mt-6">
+                <button id="getAiAnalysisButton" class="btn btn-primary w-full !py-2.5 text-base"><i class="fas fa-lightbulb mr-2"></i>Analisis Bulanan</button>
+                <button id="getPortfolioButton" class="btn btn-secondary w-full !py-2.5 text-base"><i class="fas fa-chart-line mr-2"></i>Saran Portofolio</button>
+              </div>
+              <button id="testDailyInsightButton" class="btn btn-secondary w-full !py-2.5 text-sm mt-2"><i class="fas fa-calendar-day mr-2"></i>Test Wawasan Harian</button>
+            </div>
+          </div>
+
+          <!-- Daftar Pengeluaran -->
+          <div class="card">
+            <div class="p-6 border-b border-gray-100 flex flex-wrap justify-between items-center gap-4">
+              <h2 class="section-title !m-0 !p-0 !border-0"><i class="fas fa-receipt"></i>Daftar Pengeluaran</h2>
+            </div>
+            <div id="expensesListContainer">
+              <div id="expensesLoading" class="loading-spinner my-10"></div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full table-auto table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Deskripsi</th>
+                      <th>Kategori</th>
+                      <th class="text-right">Nominal</th>
+                      <th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expensesTableBody" class="text-sm text-gray-700"></tbody>
+                </table>
+              </div>
+              <p id="noExpensesMessage" class="text-center text-gray-500 py-16 hidden text-base"><i class="fas fa-folder-open text-4xl mb-3 block text-gray-300"></i>Belum ada data pengeluaran.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-transparent text-gray-500 text-center p-6 mt-10 md:mt-16">
+      <p class="text-sm">&copy; <span id="currentYear"></span> Smart Expense Tracker. Dibuat dengan <i class="fas fa-heart text-red-400"></i>.</p>
+    </footer>
+
+    <div id="messageBox" class="message-box"><i id="messageIcon" class="fas"></i><span id="messageText"></span></div>
+
+    <!-- MODAL BARU UNTUK WAWASAN HARIAN AI -->
+    <div id="dailyInsightModal" class="modal-overlay">
+      <div class="modal-box">
+        <div class="flex justify-center mb-4">
+          <svg class="w-24 h-24 text-indigo-500" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="currentColor" fill-opacity="0.1" />
+            <path
+              d="M12 4a8 8 0 0 0-8 8c0 2.08.79 3.98 2.07 5.44.3.34.77.42 1.17.22.4-.2.66-.6.66-1.04v-2.1c0-.44.36-.8.8-.8h.01c.41 0 .76.31.82.72.1.6.38 1.16.78 1.66.4.5.96.84 1.58 1.04.62.2 1.28-.04 1.76-.52.48-.48.74-1.12.74-1.78v-1.5c0-.55.45-1 1-1h1c.55 0 1-.45 1-1v-2.5c0-.55-.45-1-1-1h-1c-.55 0-1 .45-1 1v1.5c0 .44-.36.8-.8.8h-.01c-.41 0-.76-.31-.82-.72-.1-.6-.38-1.16-.78-1.66-.4-.5-.96-.84-1.58-1.04-.62-.2-1.28.04-1.76.52-.48.48-.74-1.12-.74-1.78V5c0-.55-.45-1-1-1s-1 .45-1 1v.5c0 .44-.36.8-.8.8h-.01c-.41 0-.76-.31-.82-.72C9.21 4.79 9.04 4.4 8.77 4.06 8.47 3.72 8.09 3.5 7.68 3.4c-.4-.1-.8.08-1.08.38S6 4.44 6 4.88v2.1c0 .44-.36.8-.8.8H5c-.55 0-1-.45-1-1V4c0-.55.45-1 1-1h.5c.44 0 .8-.36.8-.8V2c0-.55-.45-1-1-1s-1 .45-1 1v.12C2.79 3.98 2 5.92 2 8c0-2.21 1.79-4 4-4h6z"
+              fill="currentColor"
+            />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Wawasan Harian dari Asisten AI</h3>
+        <div id="aiInsightContent" class="text-sm text-slate-600 space-y-2 prose prose-sm max-w-none">
+          <!-- Konten dari AI akan dimasukkan di sini -->
+        </div>
+        <button id="closeInsightModal" class="btn btn-primary w-full mt-6">Mengerti!</button>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, deleteDoc, Timestamp, setLogLevel, setDoc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAsJBiDoa1uP-eGU0qoay7zAM9z13HPNhA",
+        authDomain: "test-vscode-3d04b.firebaseapp.com",
+        projectId: "test-vscode-3d04b",
+        storageBucket: "test-vscode-3d04b.appspot.com",
+        messagingSenderId: "405651181220",
+        appId: "1:405651181220:web:44829adf5251ca30a12031",
+        measurementId: "G-DFC248YFF2",
+      };
+
+      // Letakkan API Key Gemini di sini
+      const geminiApiKey = "AIzaSyAGVMCNxGOXbqUsit91OaZ6KMu9myEJSG4";
+
+      let app,
+        auth,
+        db,
+        currentUserId = null,
+        expensesUnsubscribe = null,
+        budgetsUnsubscribe = null,
+        prioritiesUnsubscribe = null;
+      let allTimeExpenses = [];
+      let expenseChart = null;
+      let lastFocusedBudgetValue = 0;
+      let userPriorities = "";
+
+      // DOM Elements
+      const heroView = document.getElementById("heroView");
+      const getStartedButton = document.getElementById("getStartedButton");
+      const loginHeaderButton = document.getElementById("loginHeaderButton");
+      const registerHeaderButton = document.getElementById("registerHeaderButton");
+      const logoLink = document.getElementById("logo-link");
+      const expenseForm = document.getElementById("expenseForm");
+      const descriptionInput = document.getElementById("description");
+      const amountInput = document.getElementById("amount");
+      const categorySuggestionP = document.getElementById("categorySuggestion");
+      const categorySelect = document.getElementById("category");
+      const expensesTableBody = document.getElementById("expensesTableBody");
+      const noExpensesMessage = document.getElementById("noExpensesMessage");
+      const expensesLoading = document.getElementById("expensesLoading");
+      const authView = document.getElementById("authView");
+      const appView = document.getElementById("appView");
+      const logoutButton = document.getElementById("logoutButton");
+      const userEmailDisplay = document.getElementById("userEmailDisplay");
+      const loginContainer = document.getElementById("loginContainer");
+      const registerContainer = document.getElementById("registerContainer");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const showRegister = document.getElementById("showRegister");
+      const showLogin = document.getElementById("showLogin");
+      const authLoading = document.getElementById("authLoading");
+      const authError = document.getElementById("authError");
+      const budgetsContainer = document.getElementById("budgetsContainer");
+      const saveBudgetsButton = document.getElementById("saveBudgetsButton");
+      const budgetsLoading = document.getElementById("budgetsLoading");
+      const messageIcon = document.getElementById("messageIcon");
+      const messageText = document.getElementById("messageText");
+      const totalMonthlyBudgetInput = document.getElementById("totalMonthlyBudget");
+      const suggestAllocationButton = document.getElementById("suggestAllocationButton");
+      const statTotalExpenses = document.getElementById("statTotalExpenses");
+      const statTotalBudget = document.getElementById("statTotalBudget");
+      const statRemainingBudget = document.getElementById("statRemainingBudget");
+      const getAiAnalysisButton = document.getElementById("getAiAnalysisButton");
+      const getPortfolioButton = document.getElementById("getPortfolioButton");
+      const aiAnalysisResult = document.getElementById("aiAnalysisResult");
+      const aiAnalysisLoading = document.getElementById("aiAnalysisLoading");
+      const dailyInsightModal = document.getElementById("dailyInsightModal");
+      const closeInsightModal = document.getElementById("closeInsightModal");
+      const aiInsightContent = document.getElementById("aiInsightContent");
+      const testDailyInsightButton = document.getElementById("testDailyInsightButton");
+      const financialPriorities = document.getElementById("financialPriorities");
+      const savePrioritiesButton = document.getElementById("savePrioritiesButton");
+      const budgetHeader = document.getElementById("budget-header");
+      const budgetContent = document.getElementById("budget-content");
+      const budgetToggleIcon = document.getElementById("budget-toggle-icon");
+      const sidebar = document.getElementById("sidebar");
+      const sidebarToggle = document.getElementById("sidebar-toggle");
+      const expenseHeader = document.getElementById("expense-header");
+      const expenseContent = document.getElementById("expense-content");
+      const expenseToggleIcon = document.getElementById("expense-toggle-icon");
+      const prioritiesHeader = document.getElementById("priorities-header");
+      const prioritiesContent = document.getElementById("priorities-content");
+      const prioritiesToggleIcon = document.getElementById("priorities-toggle-icon");
+
+      const categories = ["Makanan & Minuman", "Transportasi", "Belanja Kebutuhan", "Pendidikan", "Pulsa/Paket Data", "Hiburan", "Kesehatan", "Kos/Kontrakan", "Lainnya"];
+      const defaultCategoryPercentages = { "Kos/Kontrakan": 0.3, "Makanan & Minuman": 0.25, Transportasi: 0.15, "Belanja Kebutuhan": 0.1, "Pulsa/Paket Data": 0.05, Pendidikan: 0.05, Hiburan: 0.05, Kesehatan: 0.03, Lainnya: 0.02 };
+      const categoryKeywords = {
+        "Makanan & Minuman": ["makan", "minum", "nasi", "mie", "ayam", "soto", "bakso", "kopi", "teh", "susu", "jajan", "warteg", "resto", "cafe", "gofood", "grabfood", "warkop", "cemilan", "sarapan", "siang", "malam"],
+        Transportasi: ["transport", "bensin", "gojek", "grab", "ojol", "angkot", "bis", "kereta", "parkir", "tol", "ojek", "taksi"],
+        "Belanja Kebutuhan": ["belanja", "sabun", "shampoo", "supermarket", "pasar", "indomaret", "alfamart", "kebutuhan", "perlengkapan", "kosmetik", "deterjen"],
+        Pendidikan: ["buku", "fotokopi", "print", "kuliah", "kampus", "alat tulis", "kursus", "seminar", "uang semester", "spp", "modul"],
+        "Pulsa/Paket Data": ["pulsa", "paket data", "internet", "kuota", "wifi", "voucher"],
+        Hiburan: ["nonton", "bioskop", "game", "konser", "rekreasi", "liburan", "streaming", "langganan", "spotify", "netflix"],
+        Kesehatan: ["obat", "dokter", "apotek", "rumah sakit", "klinik", "vitamin", "masker"],
+        "Kos/Kontrakan": ["kos", "kontrakan", "sewa", "kost", "bayar kos"],
+      };
+
+      async function handleRegister(e) {
+        e.preventDefault();
+        const email = registerForm.registerEmail.value;
+        const password = registerForm.registerPassword.value;
+        const confirmPass = registerForm.confirmPassword.value;
+
+        if (password.length < 6) {
+          authError.textContent = "Password harus terdiri dari minimal 6 karakter.";
+          return;
+        }
+
+        if (password !== confirmPass) {
+          authError.textContent = "Password dan konfirmasi password tidak cocok.";
+          return;
+        }
+
+        authLoading.classList.remove("hidden");
+        authError.textContent = "";
+
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          showMessage("Pendaftaran berhasil! Anda sekarang sudah login.", "success");
+        } catch (error) {
+          console.error("Registration error:", error.code, error.message);
+          if (error.code === "auth/email-already-in-use") {
+            authError.textContent = "Email ini sudah terdaftar. Silakan login.";
+          } else if (error.code === "auth/invalid-email") {
+            authError.textContent = "Format email yang Anda masukkan tidak valid.";
+          } else {
+            authError.textContent = "Terjadi kesalahan saat pendaftaran.";
+          }
+        } finally {
+          authLoading.classList.add("hidden");
+        }
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        const email = loginForm.loginEmail.value;
+        const password = loginForm.loginPassword.value;
+        authLoading.classList.remove("hidden");
+        authError.textContent = "";
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          showMessage("Login berhasil!", "success");
+        } catch (error) {
+          console.error("Login error:", error.code, error.message);
+          authError.textContent = "Email atau password yang Anda masukkan salah.";
+          loginForm.loginPassword.value = "";
+          loginForm.loginPassword.focus();
+        } finally {
+          authLoading.classList.add("hidden");
+        }
+      }
+
+      function setupAuthForms() {
+        loginForm.addEventListener("submit", handleLogin);
+        registerForm.addEventListener("submit", handleRegister);
+        showRegister.addEventListener("click", () => {
+          loginContainer.classList.add("hidden");
+          registerContainer.classList.remove("hidden");
+          authError.textContent = "";
+        });
+        showLogin.addEventListener("click", () => {
+          registerContainer.classList.add("hidden");
+          loginContainer.classList.remove("hidden");
+          authError.textContent = "";
+        });
+        getStartedButton.addEventListener("click", () => {
+          heroView.classList.add("hidden");
+          authView.classList.remove("hidden");
+          loginContainer.classList.remove("hidden");
+          registerContainer.classList.add("hidden");
+        });
+        loginHeaderButton.addEventListener("click", () => {
+          heroView.classList.add("hidden");
+          authView.classList.remove("hidden");
+          loginContainer.classList.remove("hidden");
+          registerContainer.classList.add("hidden");
+        });
+        registerHeaderButton.addEventListener("click", () => {
+          heroView.classList.add("hidden");
+          authView.classList.remove("hidden");
+          loginContainer.classList.add("hidden");
+          registerContainer.classList.remove("hidden");
+        });
+        logoLink.addEventListener("click", () => {
+          if (!auth.currentUser) {
+            authView.classList.add("hidden");
+            heroView.classList.remove("hidden");
+          }
+        });
+      }
+
+      function formatNumberForInput(value) {
+        if (value === null || value === undefined || value === "") return "";
+        const stringValue = String(value).replace(/\./g, "");
+        if (isNaN(parseFloat(stringValue))) return "";
+        const num = parseFloat(stringValue);
+        return num.toLocaleString("id-ID");
+      }
+      function unformatNumberFromInput(value) {
+        if (value === null || value === undefined) return "";
+        return String(value).replace(/\./g, "");
+      }
+
+      function initializeAppCore() {
+        try {
+          if (!firebaseConfig || !firebaseConfig.apiKey) {
+            throw new Error("Konfigurasi Firebase tidak valid atau belum diisi.");
+          }
+          app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          populateCategoryOptions();
+          setupAuthObserver();
+          setupAuthForms();
+          setupInputFormatting();
+          setupTotalBudgetListeners();
+          setupCategoryBudgetListeners();
+          getAiAnalysisButton.addEventListener("click", getAIAnalysis);
+          closeInsightModal.addEventListener("click", () => dailyInsightModal.classList.remove("show"));
+          testDailyInsightButton.addEventListener("click", () => checkForDailyInsight(true));
+          savePrioritiesButton.addEventListener("click", saveUserPriorities);
+          getPortfolioButton.addEventListener("click", getPortfolioAdvice);
+          setupCollapsibleCards();
+          setupSidebar();
+          console.log("Firebase initialized successfully.");
+        } catch (error) {
+          console.error("FATAL: Error during Firebase core initialization:", error);
+          showMessage(error.message, "error", 10000);
+          if (authLoading) authLoading.classList.add("hidden");
+          if (authError) authError.textContent = "Gagal inisialisasi. Periksa konfigurasi Firebase dan refresh halaman.";
+        }
+      }
+      function setupTotalBudgetListeners() {
+        if (totalMonthlyBudgetInput) {
+          totalMonthlyBudgetInput.addEventListener("focus", (event) => {
+            event.target.value = unformatNumberFromInput(event.target.value);
+            event.target.select();
+          });
+          totalMonthlyBudgetInput.addEventListener("blur", (event) => {
+            event.target.value = formatNumberForInput(event.target.value);
+          });
+        }
+        if (suggestAllocationButton) {
+          suggestAllocationButton.addEventListener("click", () => {
+            if (!totalMonthlyBudgetInput) return;
+            const totalBudgetRaw = unformatNumberFromInput(totalMonthlyBudgetInput.value);
+            const totalBudget = parseFloat(totalBudgetRaw);
+            if (isNaN(totalBudget) || totalBudget <= 0) {
+              showMessage("Masukkan total anggaran bulanan yang valid (angka positif).", "warning");
+              return;
+            }
+            suggestBudgetAllocation(totalBudget);
+          });
+        }
+      }
+      function setupInputFormatting() {
+        if (amountInput) {
+          amountInput.addEventListener("focus", (event) => {
+            event.target.value = unformatNumberFromInput(event.target.value);
+            event.target.select();
+          });
+          amountInput.addEventListener("blur", (event) => {
+            event.target.value = formatNumberForInput(event.target.value);
+          });
+        }
+        if (budgetsContainer) {
+          budgetsContainer.addEventListener("focusin", (event) => {
+            if (event.target && event.target.matches('input[id^="budget-"]')) {
+              event.target.value = unformatNumberFromInput(event.target.value);
+              event.target.select();
+            }
+          });
+          budgetsContainer.addEventListener("focusout", (event) => {
+            if (event.target && event.target.matches('input[id^="budget-"]')) {
+              event.target.value = formatNumberForInput(event.target.value);
+            }
+          });
+        }
+      }
+      function populateCategoryOptions() {
+        if (!categorySelect) return;
+        categorySelect.innerHTML = '<option value="">Pilih Kategori...</option>';
+        categories.forEach((cat) => {
+          const option = document.createElement("option");
+          option.value = cat;
+          option.textContent = cat;
+          categorySelect.appendChild(option);
+        });
+      }
+      function showMessage(message, type = "success", duration = 3500) {
+        const messageBox = document.getElementById("messageBox");
+        const currentMessageIcon = document.getElementById("messageIcon");
+        const currentMessageText = document.getElementById("messageText");
+        if (!messageBox || !currentMessageIcon || !currentMessageText) {
+          console.warn("showMessage: Critical UI element for notifications is missing. Message:", message);
+          alert(`Notification Error: ${message}`);
+          return;
+        }
+        currentMessageText.textContent = message;
+        messageBox.className = "message-box";
+        currentMessageIcon.className = "fas";
+        if (type === "success") currentMessageIcon.classList.add("fa-check-circle");
+        else if (type === "error") currentMessageIcon.classList.add("fa-times-circle");
+        else if (type === "warning") currentMessageIcon.classList.add("fa-exclamation-triangle");
+        else currentMessageIcon.classList.add("fa-info-circle");
+        messageBox.classList.add(type, "show");
+        setTimeout(() => messageBox.classList.remove("show"), duration);
+      }
+
+      function setupAuthObserver() {
+        if (!auth) return;
+        onAuthStateChanged(auth, async (user) => {
+          if (authLoading) authLoading.classList.add("hidden");
+          if (user) {
+            currentUserId = user.uid;
+            heroView.classList.add("hidden");
+            authView.classList.add("hidden");
+            appView.style.display = "flex";
+            loginHeaderButton.classList.add("hidden");
+            registerHeaderButton.classList.add("hidden");
+            userEmailDisplay.textContent = user.email;
+            userEmailDisplay.classList.remove("hidden");
+            logoutButton.classList.remove("hidden");
+            fetchAllTimeExpensesAndThenLoadUI();
+            setDefaultDate();
+            checkForDailyInsight();
+          } else {
+            currentUserId = null;
+            allTimeExpenses = [];
+            heroView.classList.remove("hidden");
+            authView.classList.add("hidden");
+            appView.style.display = "none";
+            loginHeaderButton.classList.remove("hidden");
+            registerHeaderButton.classList.remove("hidden");
+            userEmailDisplay.classList.add("hidden");
+            logoutButton.classList.add("hidden");
+            if (expensesUnsubscribe) expensesUnsubscribe();
+            if (budgetsUnsubscribe) budgetsUnsubscribe();
+            if (prioritiesUnsubscribe) prioritiesUnsubscribe();
+            if (expensesTableBody) expensesTableBody.innerHTML = "";
+            if (noExpensesMessage) noExpensesMessage.classList.remove("hidden");
+            if (budgetsContainer) budgetsContainer.innerHTML = "";
+            if (totalMonthlyBudgetInput) totalMonthlyBudgetInput.value = "";
+            updateStatCards();
+            if (expenseChart) {
+              expenseChart.destroy();
+              expenseChart = null;
+            }
+          }
+        });
+      }
+      if (logoutButton) {
+        logoutButton.addEventListener("click", () => {
+          if (!auth) return;
+          signOut(auth).catch((err) => showMessage("Gagal logout.", "error"));
+        });
+      }
+      function setDefaultDate() {
+        const dateInput = document.getElementById("date");
+        if (dateInput) dateInput.valueAsDate = new Date();
+      }
+      if (descriptionInput && categorySelect && categorySuggestionP) {
+        descriptionInput.addEventListener("input", () => {
+          const descriptionText = descriptionInput.value.toLowerCase().trim();
+          if (!descriptionText) {
+            if (categorySuggestionP) categorySuggestionP.textContent = "";
+            return;
+          }
+          let suggestedCategory = "";
+          let bestMatchCount = 0;
+          for (const category in categoryKeywords) {
+            let currentMatchCount = 0;
+            categoryKeywords[category].forEach((keyword) => {
+              if (descriptionText.includes(keyword)) {
+                currentMatchCount++;
+              }
+            });
+            if (currentMatchCount > bestMatchCount) {
+              bestMatchCount = currentMatchCount;
+              suggestedCategory = category;
+            }
+          }
+          if (suggestedCategory) {
+            if (categorySelect) categorySelect.value = suggestedCategory;
+            if (categorySuggestionP) categorySuggestionP.innerHTML = `<i class="fas fa-lightbulb mr-1"></i>Saran: <strong>${suggestedCategory}</strong>`;
+          } else {
+            if (categorySuggestionP) categorySuggestionP.textContent = "";
+          }
+        });
+      }
+
+      async function fetchAllTimeExpensesAndThenLoadUI() {
+        if (!currentUserId || !db) return;
+        if (expensesLoading) expensesLoading.classList.remove("hidden");
+        const expensesColRef = collection(db, "users", currentUserId, "expenses");
+        try {
+          const querySnapshot = await getDocs(query(expensesColRef));
+          allTimeExpenses = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          loadAllUserData();
+        } catch (error) {
+          console.error("Error fetching all-time expenses:", error);
+          showMessage("Gagal memuat data historis untuk analisis.", "error");
+          loadAllUserData();
+        }
+      }
+      async function addExpense(event) {
+        event.preventDefault();
+        if (!currentUserId || !db) return;
+        const description = expenseForm.description.value.trim();
+        const rawAmount = unformatNumberFromInput(amountInput.value);
+        const amount = parseFloat(rawAmount);
+        const category = expenseForm.category.value;
+        const dateString = expenseForm.date.value;
+        if (!description || isNaN(amount) || !category || !dateString || amount <= 0) {
+          return showMessage("Harap isi semua kolom dengan benar.", "error");
+        }
+        try {
+          const expenseDate = Timestamp.fromDate(new Date(dateString + "T00:00:00"));
+          const newExpenseData = { description, amount, category, date: expenseDate, createdAt: Timestamp.now() };
+          const expensesColRef = collection(db, "users", currentUserId, "expenses");
+          const docRef = await addDoc(expensesColRef, newExpenseData);
+          allTimeExpenses.push({ id: docRef.id, ...newExpenseData });
+          showMessage("Pengeluaran berhasil ditambahkan!", "success");
+          checkBudgetOnAdd(category, amount);
+          if (expenseForm) expenseForm.reset();
+          if (amountInput) amountInput.value = "";
+          setDefaultDate();
+          if (categorySuggestionP) categorySuggestionP.textContent = "";
+        } catch (error) {
+          console.error("Error adding expense: ", error);
+          showMessage("Gagal menambahkan pengeluaran.", "error");
+        }
+      }
+
+      let currentBudgets = {};
+      let monthlyCategorySpending = {};
+      function loadAllUserData() {
+        if (!currentUserId || !db) return;
+        loadUserBudgets();
+        loadUserExpenses();
+        loadUserPriorities();
+      }
+      function loadUserBudgets() {
+        if (!currentUserId || !db) return;
+        if (budgetsLoading) budgetsLoading.classList.remove("hidden");
+        const budgetsDocRef = doc(db, "users", currentUserId, "userSettings", "budgetsDoc");
+        if (budgetsUnsubscribe) budgetsUnsubscribe();
+        budgetsUnsubscribe = onSnapshot(
+          budgetsDocRef,
+          (docSnap) => {
+            if (budgetsLoading) budgetsLoading.classList.add("hidden");
+            currentBudgets = docSnap.exists() ? docSnap.data() : {};
+            renderBudgetsUI();
+            updateStatCards();
+          },
+          (error) => {
+            console.error("Error loading budgets:", error);
+            if (budgetsLoading) budgetsLoading.classList.add("hidden");
+            showMessage("Gagal memuat data anggaran.", "error");
+            currentBudgets = {};
+            renderBudgetsUI();
+            updateStatCards();
+          }
+        );
+      }
+      function loadUserExpenses() {
+        if (!currentUserId || !db) return;
+        if (expensesLoading) expensesLoading.classList.remove("hidden");
+        if (noExpensesMessage) noExpensesMessage.classList.add("hidden");
+        const expensesColRef = collection(db, "users", currentUserId, "expenses");
+        const q = query(expensesColRef, orderBy("date", "desc"));
+        if (expensesUnsubscribe) expensesUnsubscribe();
+        expensesUnsubscribe = onSnapshot(
+          q,
+          (querySnapshot) => {
+            if (expensesLoading) expensesLoading.classList.add("hidden");
+            allTimeExpenses = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+            monthlyCategorySpending = {};
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            allTimeExpenses.forEach((expenseData) => {
+              const expenseDateObj = expenseData.date.toDate();
+              if (expenseDateObj.getMonth() === currentMonth && expenseDateObj.getFullYear() === currentYear) {
+                monthlyCategorySpending[expenseData.category] = (monthlyCategorySpending[expenseData.category] || 0) + expenseData.amount;
+              }
+            });
+            const expensesForTable = [...allTimeExpenses].sort((a, b) => {
+              const dateComparison = b.date.toMillis() - a.date.toMillis();
+              if (dateComparison !== 0) return dateComparison;
+              return b.createdAt.toMillis() - a.createdAt.toMillis();
+            });
+            if (expensesTableBody) expensesTableBody.innerHTML = "";
+            if (expensesForTable.length === 0) {
+              if (noExpensesMessage) noExpensesMessage.classList.remove("hidden");
+            } else {
+              if (noExpensesMessage) noExpensesMessage.classList.add("hidden");
+              expensesForTable.forEach(renderExpenseRow);
+            }
+            renderBudgetsUI();
+            updateStatCards();
+            renderExpenseChart();
+          },
+          (error) => {
+            console.error("Error loading expenses: ", error);
+            if (expensesLoading) expensesLoading.classList.add("hidden");
+            showMessage("Gagal memuat data pengeluaran.", "error");
+          }
+        );
+      }
+      function loadUserPriorities() {
+        if (!currentUserId || !db) return;
+        const prioritiesDocRef = doc(db, "users", currentUserId, "userSettings", "prioritiesDoc");
+        if (prioritiesUnsubscribe) prioritiesUnsubscribe();
+        prioritiesUnsubscribe = onSnapshot(
+          prioritiesDocRef,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              userPriorities = docSnap.data().text || "";
+              financialPriorities.value = userPriorities;
+            } else {
+              userPriorities = "";
+              financialPriorities.value = "";
+            }
+          },
+          (error) => {
+            console.error("Error loading priorities:", error);
+          }
+        );
+      }
+
+      async function saveUserPriorities() {
+        if (!currentUserId || !db) return;
+        const text = financialPriorities.value;
+        try {
+          const prioritiesDocRef = doc(db, "users", currentUserId, "userSettings", "prioritiesDoc");
+          await setDoc(prioritiesDocRef, { text });
+          showMessage("Prioritas berhasil disimpan!", "success");
+        } catch (error) {
+          console.error("Error saving priorities:", error);
+          showMessage("Gagal menyimpan prioritas.", "error");
+        }
+      }
+
+      function renderBudgetsUI() {
+        if (!budgetsContainer) return;
+        budgetsContainer.innerHTML = "";
+        categories.forEach((category) => {
+          const budgetAmount = currentBudgets[category] || 0;
+          const spentAmount = monthlyCategorySpending[category] || 0;
+          const remainingAmount = budgetAmount - spentAmount;
+          const percentageSpent = budgetAmount > 0 ? Math.min((spentAmount / budgetAmount) * 100, 100) : 0;
+          const visualPercentage = budgetAmount > 0 ? (spentAmount / budgetAmount) * 100 : 0;
+          let progressBarClass = "progress-bar";
+          let remainingColorClass = "text-green-600";
+          if (visualPercentage >= 100) {
+            progressBarClass += " danger";
+            remainingColorClass = "text-red-600 font-semibold";
+          } else if (visualPercentage >= 80) {
+            progressBarClass += " warning";
+            remainingColorClass = "text-yellow-700 font-semibold";
+          }
+          const categoryIdSuffix = category.replace(/[\s&/]+/g, "-");
+          const budgetDiv = document.createElement("div");
+          budgetDiv.className = "p-3.5 border border-gray-100 rounded-lg bg-white";
+          budgetDiv.innerHTML = ` <div class="flex justify-between items-center mb-2"> <label for="budget-${categoryIdSuffix}" class="text-sm font-semibold text-gray-700">${category}</label> <input type="text" id="budget-${categoryIdSuffix}" class="w-28 p-1.5 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-gray-50" value="${formatNumberForInput(
+            budgetAmount
+          )}" placeholder="0" inputmode="numeric"> </div> <div class="progress-bar-container mt-1 mb-1.5"> <div class="${progressBarClass}" style="width: ${percentageSpent}%;"></div> </div> <div class="flex justify-between text-xs text-gray-500"> <span>Terpakai: Rp ${formatNumberDisplay(
+            spentAmount
+          )}</span> <span class="${remainingColorClass}">Sisa: Rp ${formatNumberDisplay(remainingAmount)}</span> </div> `;
+          budgetsContainer.appendChild(budgetDiv);
+        });
+      }
+      async function saveUserBudgets() {
+        if (!currentUserId || !db) return;
+        if (budgetsLoading) budgetsLoading.classList.remove("hidden");
+        const newBudgets = {};
+        let sumOfCategoryBudgets = 0;
+        categories.forEach((category) => {
+          const categoryIdSuffix = category.replace(/[\s&/]+/g, "-");
+          const inputElement = document.getElementById(`budget-${categoryIdSuffix}`);
+          if (inputElement) {
+            const rawValue = unformatNumberFromInput(inputElement.value);
+            const amount = parseFloat(rawValue) || 0;
+            newBudgets[category] = Math.max(0, amount);
+            sumOfCategoryBudgets += newBudgets[category];
+          }
+        });
+        if (totalMonthlyBudgetInput) {
+          totalMonthlyBudgetInput.value = formatNumberForInput(sumOfCategoryBudgets);
+        }
+        try {
+          const budgetsDocRef = doc(db, "users", currentUserId, "userSettings", "budgetsDoc");
+          await setDoc(budgetsDocRef, newBudgets);
+          showMessage("Anggaran berhasil disimpan!", "success");
+        } catch (error) {
+          console.error("Error saving budgets:", error);
+          showMessage("Gagal menyimpan anggaran.", "error");
+        } finally {
+          if (budgetsLoading) budgetsLoading.classList.add("hidden");
+        }
+      }
+      function suggestBudgetAllocation(totalBudget) {
+        if (isNaN(totalBudget) || totalBudget <= 0) return;
+        let historicalCategorySpending = {};
+        let totalHistoricalSpending = 0;
+        const threeMonthsAgo = new Date();
+        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+        const relevantExpenses = allTimeExpenses.filter((exp) => exp.date.toDate() >= threeMonthsAgo);
+        if (relevantExpenses.length > 0) {
+          relevantExpenses.forEach((exp) => {
+            historicalCategorySpending[exp.category] = (historicalCategorySpending[exp.category] || 0) + exp.amount;
+            totalHistoricalSpending += exp.amount;
+          });
+        }
+        let allocatedSum = 0;
+        const suggestedBudgets = {};
+        if (totalHistoricalSpending > 0) {
+          categories.forEach((category) => {
+            const historicalPercentage = (historicalCategorySpending[category] || 0) / totalHistoricalSpending;
+            suggestedBudgets[category] = Math.round(totalBudget * historicalPercentage);
+            allocatedSum += suggestedBudgets[category];
+          });
+        } else {
+          categories.forEach((category) => {
+            suggestedBudgets[category] = Math.round(totalBudget * (defaultCategoryPercentages[category] || 0));
+            allocatedSum += suggestedBudgets[category];
+          });
+          showMessage("Belum ada data historis. Saran diberikan berdasarkan template umum.", "info", 5000);
+        }
+        let diff = totalBudget - allocatedSum;
+        if (diff !== 0 && categories.length > 0) {
+          const mainCategoryForAdjustment = categories.find((cat) => suggestedBudgets[cat] > 0) || categories[0];
+          if (suggestedBudgets[mainCategoryForAdjustment] !== undefined) {
+            suggestedBudgets[mainCategoryForAdjustment] += diff;
+          } else if (categories[0]) {
+            suggestedBudgets[categories[0]] = (suggestedBudgets[categories[0]] || 0) + diff;
+          }
+        }
+        currentBudgets = {};
+        categories.forEach((category) => {
+          const suggestedAmount = Math.max(0, suggestedBudgets[category] || 0);
+          currentBudgets[category] = suggestedAmount;
+        });
+        renderBudgetsUI();
+        showMessage("Saran alokasi anggaran telah diterapkan. Sesuaikan jika perlu lalu simpan.", "success");
+      }
+      function checkBudgetOnAdd(categoryAdded, newExpenseAmount) {
+        const budgetAmount = currentBudgets[categoryAdded] || 0;
+        if (budgetAmount === 0) return;
+        let tempTotalSpent = newExpenseAmount;
+        if (monthlyCategorySpending[categoryAdded]) {
+          tempTotalSpent += monthlyCategorySpending[categoryAdded];
+        }
+        if (tempTotalSpent > budgetAmount) {
+          showMessage(`Anggaran "${categoryAdded}" (Rp ${formatNumberDisplay(budgetAmount)}) TERLAMPAUI!`, "error", 6000);
+        } else if (tempTotalSpent >= budgetAmount * 0.8) {
+          showMessage(`Anggaran "${categoryAdded}" mendekati batas!`, "warning", 6000);
+        }
+      }
+      function renderExpenseRow(expense) {
+        if (!expensesTableBody) return;
+        const row = expensesTableBody.insertRow();
+        row.className = "transition-colors duration-150";
+        row.insertCell().textContent = formatDate(expense.date);
+        const descCell = row.insertCell();
+        descCell.textContent = expense.description;
+        descCell.className = "max-w-xs truncate";
+        descCell.title = expense.description;
+        row.insertCell().innerHTML = `<span class="category-badge px-2 py-1 text-xs font-semibold rounded-full">${expense.category}</span>`;
+        const amountCell = row.insertCell();
+        amountCell.textContent = `Rp ${formatNumberDisplay(expense.amount)}`;
+        amountCell.className = "text-right font-medium";
+        const actionsCell = row.insertCell();
+        actionsCell.className = "text-center";
+        const deleteButton = document.createElement("button");
+        deleteButton.innerHTML = '<i class="fas fa-trash-alt"></i>';
+        deleteButton.className = "p-2 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-100 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-red-300";
+        deleteButton.title = "Hapus Pengeluaran";
+        deleteButton.onclick = () => deleteExpense(expense.id, expense.description);
+        actionsCell.appendChild(deleteButton);
+      }
+      async function deleteExpense(expenseId, expenseDescription) {
+        const confirmation = await showCustomConfirm(`Anda yakin ingin menghapus pengeluaran:<br><strong class="font-semibold">${expenseDescription}</strong>?`);
+        if (confirmation) {
+          if (!currentUserId || !db) return;
+          try {
+            allTimeExpenses = allTimeExpenses.filter((exp) => exp.id !== expenseId);
+            const expenseDocRef = doc(db, "users", currentUserId, "expenses", expenseId);
+            await deleteDoc(expenseDocRef);
+            showMessage("Pengeluaran berhasil dihapus.", "success");
+          } catch (error) {
+            console.error("Error deleting expense: ", error);
+            showMessage("Gagal menghapus pengeluaran.", "error");
+          }
+        }
+      }
+      function formatDate(timestamp) {
+        if (!timestamp || typeof timestamp.toDate !== "function") return "N/A";
+        return timestamp.toDate().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      }
+      function formatNumberDisplay(amount) {
+        if (typeof amount !== "number") return "0";
+        return amount.toLocaleString("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      }
+
+      function updateStatCards() {
+        let totalExpenses = 0;
+        Object.values(monthlyCategorySpending).forEach((amount) => (totalExpenses += amount));
+
+        let totalBudget = 0;
+        Object.values(currentBudgets).forEach((amount) => (totalBudget += amount));
+
+        const remainingBudget = totalBudget - totalExpenses;
+
+        statTotalExpenses.textContent = `Rp ${formatNumberDisplay(totalExpenses)}`;
+        statTotalBudget.textContent = `Rp ${formatNumberDisplay(totalBudget)}`;
+        statRemainingBudget.textContent = `Rp ${formatNumberDisplay(remainingBudget)}`;
+      }
+
+      function renderExpenseChart() {
+        const canvas = document.getElementById("expenseChart");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+
+        if (expenseChart) {
+          expenseChart.destroy();
+        }
+
+        const sortedSpending = Object.entries(monthlyCategorySpending).sort(([, a], [, b]) => b - a);
+        const labels = sortedSpending.map((item) => item[0]);
+        const data = sortedSpending.map((item) => item[1]);
+
+        const chartColors = ["#4f46e5", "#14b8a6", "#f43f5e", "#f59e0b", "#0ea5e9", "#8b5cf6", "#ea580c", "#64748b", "#22c55e"];
+
+        expenseChart = new Chart(ctx, {
+          type: "pie",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Pengeluaran per Kategori",
+                data: data,
+                backgroundColor: chartColors,
+                borderColor: "var(--card-bg)",
+                borderWidth: 2,
+                hoverOffset: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  padding: 20,
+                  usePointStyle: true,
+                  pointStyle: "circle",
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                    const currentValue = context.raw;
+                    const percentage = total > 0 ? ((currentValue / total) * 100).toFixed(1) + "%" : "0%";
+                    return `${context.label}: Rp ${formatNumberDisplay(currentValue)} (${percentage})`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      async function getAIAnalysis() {
+        getAiAnalysisButton.disabled = true;
+        aiAnalysisResult.innerHTML = "";
+        aiAnalysisLoading.classList.remove("hidden");
+
+        const currentMonthExpenses = allTimeExpenses
+          .filter((exp) => {
+            const expDate = exp.date.toDate();
+            const now = new Date();
+            return expDate.getMonth() === now.getMonth() && expDate.getFullYear() === now.getFullYear();
+          })
+          .map(({ description, amount, category, date }) => ({
+            description,
+            amount,
+            category,
+            date: date.toDate().toLocaleDateString("id-ID"),
+          }));
+
+        if (currentMonthExpenses.length === 0) {
+          aiAnalysisResult.innerHTML = '<p class="text-center text-slate-400 italic">Tidak ada data pengeluaran bulan ini untuk dianalisis.</p>';
+          aiAnalysisLoading.classList.add("hidden");
+          getAiAnalysisButton.disabled = false;
+          return;
+        }
+
+        const prompt = `Anda adalah seorang penasihat keuangan yang ramah dan suportif untuk mahasiswa. Berdasarkan data pengeluaran JSON berikut untuk bulan ini: ${JSON.stringify(
+          currentMonthExpenses
+        )}. Berikan analisis singkat dalam format HTML (gunakan tag <p>, <strong>, <ul>, dan <li>), tanpa menyertakan tag <html> atau <body>. Fokus pada 3 poin utama: 1. Wawasan tentang kategori pengeluaran terbesar. 2. Perbandingan pengeluaran dengan anggaran (jika ada data anggaran). 3. Satu saran praktis dan mudah diikuti untuk berhemat bulan ini.`;
+
+        try {
+          const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(`API request failed with status ${response.status}`);
+          }
+
+          const result = await response.json();
+
+          if (result.candidates && result.candidates.length > 0 && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts.length > 0) {
+            let text = result.candidates[0].content.parts[0].text;
+            // Membersihkan penanda format dari respons AI
+            text = text.replace(/```html/g, "").replace(/```/g, "");
+            aiAnalysisResult.innerHTML = text;
+          } else {
+            throw new Error("Respons dari AI tidak valid atau kosong.");
+          }
+        } catch (error) {
+          console.error("AI Analysis Error:", error);
+          if (geminiApiKey === "" || geminiApiKey.includes("MASUKKAN")) {
+            aiAnalysisResult.innerHTML = '<p class="text-red-500"><strong>Error Konfigurasi:</strong> API Key untuk AI tidak ditemukan. Silakan masukkan API Key Anda di dalam kode.</p>';
+          } else {
+            aiAnalysisResult.innerHTML = '<p class="text-red-500">Maaf, terjadi kesalahan saat meminta analisis dari AI. Silakan coba lagi nanti.</p>';
+          }
+          showMessage("Gagal mendapatkan analisis AI.", "error");
+        } finally {
+          aiAnalysisLoading.classList.add("hidden");
+          getAiAnalysisButton.disabled = false;
+        }
+      }
+
+      async function getPortfolioAdvice() {
+        getPortfolioButton.disabled = true;
+        aiAnalysisResult.innerHTML = "";
+        aiAnalysisLoading.classList.remove("hidden");
+
+        let totalExpenses = 0;
+        Object.values(monthlyCategorySpending).forEach((amount) => (totalExpenses += amount));
+        let totalBudget = 0;
+        Object.values(currentBudgets).forEach((amount) => (totalBudget += amount));
+        const remainingBudget = totalBudget - totalExpenses;
+
+        if (remainingBudget <= 0) {
+          aiAnalysisResult.innerHTML = '<p class="text-center text-slate-400 italic">Tidak ada sisa dana untuk dialokasikan.</p>';
+          aiAnalysisLoading.classList.add("hidden");
+          getPortfolioButton.disabled = false;
+          return;
+        }
+
+        const prompt = `Anda adalah penasihat investasi AI untuk mahasiswa. Pengguna memiliki sisa dana sebesar Rp ${formatNumberDisplay(remainingBudget)} bulan ini. Prioritas keuangannya adalah: "${
+          userPriorities || "Belum ditentukan"
+        }". Berikan saran alokasi dana (portfolio) yang sederhana dan praktis dalam format HTML (gunakan <p>, <strong>, <ul>, <li>). Jelaskan logikanya dengan menghubungkan saran Anda ke prioritas pengguna. Jika prioritas kosong, berikan saran umum untuk pemula (misal: dana darurat, reksa dana pasar uang).`;
+
+        try {
+          const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+          const result = await response.json();
+
+          if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts[0].text) {
+            let text = result.candidates[0].content.parts[0].text.replace(/```html/g, "").replace(/```/g, "");
+            aiAnalysisResult.innerHTML = text;
+          } else {
+            throw new Error("Respons dari AI tidak valid.");
+          }
+        } catch (error) {
+          console.error("Portfolio Advice Error:", error);
+          aiAnalysisResult.innerHTML = '<p class="text-red-500">Maaf, terjadi kesalahan saat meminta saran portofolio.</p>';
+          showMessage("Gagal mendapatkan saran portofolio.", "error");
+        } finally {
+          aiAnalysisLoading.classList.add("hidden");
+          getPortfolioButton.disabled = false;
+        }
+      }
+
+      async function checkForDailyInsight(force = false) {
+        const today = new Date().toISOString().split("T")[0];
+        const lastCheck = localStorage.getItem("lastInsightCheck");
+
+        if (lastCheck === today && !force) {
+          console.log("Daily insight already checked today.");
+          return;
+        }
+
+        const todayDate = new Date();
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(todayDate.getDate() - 1);
+
+        const todayTotal = allTimeExpenses.filter((exp) => exp.date.toDate().toDateString() === todayDate.toDateString()).reduce((sum, exp) => sum + exp.amount, 0);
+
+        const yesterdayTotal = allTimeExpenses.filter((exp) => exp.date.toDate().toDateString() === yesterdayDate.toDateString()).reduce((sum, exp) => sum + exp.amount, 0);
+
+        if (force) {
+          showMessage(`Memeriksa wawasan harian... Hari ini: Rp ${formatNumberDisplay(todayTotal)}, Kemarin: Rp ${formatNumberDisplay(yesterdayTotal)}`, "info");
+        }
+
+        if (todayTotal > 0 && todayTotal > yesterdayTotal) {
+          const todayExpenses = allTimeExpenses.filter((exp) => exp.date.toDate().toDateString() === todayDate.toDateString()).map((e) => ({ category: e.category, amount: e.amount }));
+
+          const prompt = `Anda adalah 'Asisten Keuangan AI' yang cerdas dan ramah. Pengguna saya hari ini menghabiskan Rp ${formatNumberDisplay(todayTotal)}, lebih banyak dari kemarin yang hanya Rp ${formatNumberDisplay(
+            yesterdayTotal
+          )}. Rincian pengeluaran hari ini: ${JSON.stringify(
+            todayExpenses
+          )}. Berikan notifikasi singkat dan memotivasi dalam format HTML (gunakan <p> dan <strong>). Mulai dengan sapaan akrab, bandingkan angkanya, dan berikan satu saran praktis berdasarkan rincian pengeluaran hari ini.`;
+
+          try {
+            const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            if (!response.ok) throw new Error("API request failed");
+            const result = await response.json();
+            if (result.candidates && result.candidates[0].content.parts[0].text) {
+              let text = result.candidates[0].content.parts[0].text.replace(/```html/g, "").replace(/```/g, "");
+              aiInsightContent.innerHTML = text;
+              dailyInsightModal.classList.add("show");
+            }
+          } catch (error) {
+            console.error("Daily Insight AI Error:", error);
+          }
+        } else if (force) {
+          showMessage("Tidak ada peningkatan pengeluaran signifikan untuk dilaporkan hari ini.", "info");
+        }
+
+        if (!force) {
+          localStorage.setItem("lastInsightCheck", today);
+        }
+      }
+
+      function showCustomConfirm(htmlMessage) {
+        return new Promise((resolve) => {
+          const existingDialog = document.getElementById("customConfirmDialog");
+          if (existingDialog) existingDialog.remove();
+          const dialog = document.createElement("div");
+          dialog.id = "customConfirmDialog";
+          dialog.className = "fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-[1001]";
+          dialog.innerHTML = ` <div class="bg-white p-6 pt-8 rounded-xl shadow-xl max-w-sm w-full transform transition-all duration-300 ease-out scale-95 opacity-0" id="confirmDialogBox"> <p class="text-gray-700 mb-6 text-center text-base leading-relaxed">${htmlMessage}</p> <div class="flex justify-end space-x-3 mt-8"> <button id="confirmCancel" class="btn btn-secondary !font-medium !py-2">Batal</button> <button id="confirmOk" class="btn btn-primary !bg-red-600 hover:!bg-red-700 !font-medium !py-2">Ya, Hapus</button> </div> </div> `;
+          document.body.appendChild(dialog);
+          setTimeout(() => {
+            const dialogBox = document.getElementById("confirmDialogBox");
+            if (dialogBox) {
+              dialogBox.classList.remove("scale-95", "opacity-0");
+              dialogBox.classList.add("scale-100", "opacity-100");
+            }
+          }, 10);
+          document.getElementById("confirmOk").onclick = () => {
+            dialog.remove();
+            resolve(true);
+          };
+          document.getElementById("confirmCancel").onclick = () => {
+            dialog.remove();
+            resolve(false);
+          };
+        });
+      }
+
+      function setupCategoryBudgetListeners() {
+        if (budgetsContainer) {
+          budgetsContainer.addEventListener("focusin", (event) => {
+            if (event.target && event.target.matches('input[id^="budget-"]')) {
+              lastFocusedBudgetValue = parseFloat(unformatNumberFromInput(event.target.value)) || 0;
+            }
+          });
+
+          budgetsContainer.addEventListener("focusout", (event) => {
+            if (event.target && event.target.matches('input[id^="budget-"]')) {
+              reallocateBudgets(event.target, lastFocusedBudgetValue);
+            }
+          });
+        }
+      }
+
+      function reallocateBudgets(changedInput, oldValue) {
+        const totalBudget = parseFloat(unformatNumberFromInput(totalMonthlyBudgetInput.value)) || 0;
+        if (totalBudget === 0) {
+          updateTotalBudgetFromCategories();
+          return;
+        }
+
+        const newValue = parseFloat(unformatNumberFromInput(changedInput.value)) || 0;
+        const delta = newValue - oldValue;
+
+        if (delta === 0) return;
+
+        const otherInputs = Array.from(budgetsContainer.querySelectorAll('input[id^="budget-"]')).filter((input) => input !== changedInput);
+        let totalOfOtherBudgets = 0;
+        otherInputs.forEach((input) => {
+          totalOfOtherBudgets += parseFloat(unformatNumberFromInput(input.value)) || 0;
+        });
+
+        if (totalOfOtherBudgets <= 0 && delta > 0) {
+          showMessage("Tidak ada anggaran di kategori lain untuk dialokasikan.", "warning");
+          changedInput.value = formatNumberForInput(oldValue);
+          return;
+        }
+
+        let remainingDelta = delta;
+        otherInputs.forEach((input) => {
+          const otherBudgetValue = parseFloat(unformatNumberFromInput(input.value)) || 0;
+          let changeAmount = 0;
+          if (totalOfOtherBudgets > 0) {
+            const proportion = otherBudgetValue / totalOfOtherBudgets;
+            changeAmount = delta * proportion;
+          } else if (otherInputs.length > 0) {
+            changeAmount = delta / otherInputs.length;
+          }
+
+          let newOtherValue = otherBudgetValue - changeAmount;
+          if (newOtherValue < 0) {
+            remainingDelta -= otherBudgetValue - 0; // Sisa delta yang tidak bisa diambil
+            newOtherValue = 0;
+          }
+          input.value = formatNumberForInput(Math.round(newOtherValue));
+        });
+
+        // Final check to match total budget due to rounding
+        updateTotalBudgetFromCategories(true);
+      }
+
+      function updateTotalBudgetFromCategories(isReallocating = false) {
+        if (!budgetsContainer || !totalMonthlyBudgetInput) return;
+
+        const budgetInputs = budgetsContainer.querySelectorAll('input[id^="budget-"]');
+        let sumOfCategoryBudgets = 0;
+        let largestCategoryInput = null;
+        let maxBudget = -1;
+
+        budgetInputs.forEach((input) => {
+          const amount = parseFloat(unformatNumberFromInput(input.value)) || 0;
+          sumOfCategoryBudgets += amount;
+          if (amount > maxBudget) {
+            maxBudget = amount;
+            largestCategoryInput = input;
+          }
+        });
+
+        if (isReallocating) {
+          const totalBudget = parseFloat(unformatNumberFromInput(totalMonthlyBudgetInput.value)) || 0;
+          const roundingDifference = totalBudget - sumOfCategoryBudgets;
+          if (roundingDifference !== 0 && largestCategoryInput) {
+            const largestBudgetValue = parseFloat(unformatNumberFromInput(largestCategoryInput.value)) || 0;
+            largestCategoryInput.value = formatNumberForInput(largestBudgetValue + roundingDifference);
+          }
+        } else {
+          totalMonthlyBudgetInput.value = formatNumberForInput(sumOfCategoryBudgets);
+        }
+      }
+
+      function setupCollapsibleCards() {
+        const headers = [
+          { header: expenseHeader, content: expenseContent, icon: expenseToggleIcon },
+          { header: budgetHeader, content: budgetContent, icon: budgetToggleIcon },
+          { header: prioritiesHeader, content: prioritiesContent, icon: prioritiesToggleIcon },
+        ];
+
+        headers.forEach((item) => {
+          if (item.header) {
+            item.header.addEventListener("click", () => {
+              item.content.classList.toggle("hidden");
+              item.icon.classList.toggle("rotate-180");
+            });
+          }
+        });
+      }
+
+      function setupSidebar() {
+        if (sidebarToggle && sidebar) {
+          sidebarToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle("-translate-x-full");
+          });
+
+          document.addEventListener("click", (e) => {
+            if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target) && !sidebar.classList.contains("-translate-x-full")) {
+              sidebar.classList.add("-translate-x-full");
+            }
+          });
+        }
+      }
+
+      if (expenseForm) expenseForm.addEventListener("submit", addExpense);
+      if (saveBudgetsButton) saveBudgetsButton.addEventListener("click", saveUserBudgets);
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const currentYearEl = document.getElementById("currentYear");
+        if (currentYearEl) currentYearEl.textContent = new Date().getFullYear();
+        initializeAppCore();
+      });
+    </script>
+  </body>
+</html>
